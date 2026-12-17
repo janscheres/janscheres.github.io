@@ -152,6 +152,38 @@
             background-color: var(--line-color);
             color: var(--bg-color);
         }
+        .week-badge {
+            display: inline-block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .resource-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .btn-resource {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--accent-color);
+            border-radius: 5px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .btn-resource:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
     </style>
 </head>
 <body>
@@ -161,8 +193,12 @@
     <div class="content-wrapper">
         <div class="post-container">
             <header class="post-header">
-                <h1>A Deep Dive into Libraries: HPL, ldd, and LD_PRELOAD</h1>
-                <p>Posted on January 29, 2026</p>
+                <span class="week-badge">Week 4 Workshop</span>
+                <h1>Libraries, Modules &amp; HPL</h1>
+                <p>Compiling from source, managing dependencies, and dynamic linker tricks (<code>ldd</code> &amp; <code>LD_PRELOAD</code>)</p>
+                <div class="resource-actions">
+                    <a href="week4-hpl-slides.pdf" target="_blank" class="btn-resource">Slides (PDF) ↗</a>
+                </div>
             </header>
 
             <main class="post-content">
@@ -325,7 +361,7 @@ Random number: 13</code></pre>
             </main>
 
             <footer class="post-footer">
-                <a href="index.html">Back to Blog</a>
+                <a href="index.html">Back to ClusDur Hub</a>
             </footer>
         </div>
     </div>

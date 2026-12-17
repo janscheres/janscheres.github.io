@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClusDur Hub | Week 3: Networking &amp; Broken VM CTF</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --line-color: #cccccc;
+            --text-color: #EAEAEA;
+            --heading-color: #FFFFFF;
+            --code-bg: #1a1a1a;
+            --accent-color: #4D9DE0;
+            --challenge-color: #9b5ba0;
+            --challenge-bg: rgba(104, 36, 109, 0.18);
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Roboto Mono', monospace;
+            margin: 0;
+            line-height: 1.7;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+        }
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+        .post-container {
+            max-width: 850px;
+            width: 100%;
+        }
+        .post-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 2rem;
+        }
+        .week-badge {
+            display: inline-block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .post-header h1 {
+            font-size: clamp(2rem, 5vw, 3.3rem);
+            color: var(--heading-color);
+            margin: 0 0 0.5rem 0;
+        }
+        .post-header p {
+            font-size: 1rem;
+            color: #aaa;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .resource-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .btn-resource {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--accent-color);
+            border-radius: 5px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .btn-resource:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+        .post-content h2 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-top: 3rem;
+            border-bottom: 1px solid #444;
+            padding-bottom: 0.5rem;
+        }
+        .post-content h3 {
+            font-size: 1.35rem;
+            color: var(--heading-color);
+            margin-top: 2rem;
+        }
+        .post-content p, .post-content ul, .post-content ol, .post-content li {
+            font-size: 1.05rem;
+        }
+        .post-content ul, .post-content ol {
+            padding-left: 1.5rem;
+        }
+        .post-content li {
+            margin-bottom: 0.4rem;
+        }
+        .post-content a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        .post-content a:hover {
+            text-decoration: underline;
+        }
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 1rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            color: #f0f0f0;
+            overflow-x: auto;
+        }
+        code {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Roboto Mono', monospace;
+            background-color: var(--code-bg);
+            padding: 0.15em 0.4em;
+            border-radius: 3px;
+            font-size: 0.95em;
+        }
+        pre code {
+            padding: 0;
+            background-color: transparent;
+        }
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding: 0.5rem 1rem;
+            margin: 1.5rem 0;
+            background-color: rgba(77, 157, 224, 0.07);
+            border-radius: 0 5px 5px 0;
+            color: #ddd;
+        }
+        .toc {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        .toc h2 {
+            margin-top: 0;
+            border-bottom: none;
+            font-size: 1.4rem;
+        }
+        .toc ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .toc li {
+            margin-bottom: 0.5rem;
+        }
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 1.25rem;
+        }
+        .card .step-tag {
+            font-size: 0.75rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        .card h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--heading-color);
+            font-size: 1.15rem;
+        }
+        .card p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+        .packet-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+        .packet-row {
+            display: flex;
+            align-items: stretch;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .packet-label {
+            width: 170px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+        .packet-label span {
+            color: #888;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .packet-label strong {
+            color: var(--heading-color);
+        }
+        .packet-boxes {
+            flex: 1;
+            display: flex;
+            border: 1px solid #444;
+            border-radius: 5px;
+            overflow: hidden;
+            min-height: 48px;
+            font-size: 0.85rem;
+        }
+        .hdr-active {
+            background-color: var(--accent-color);
+            color: #000;
+            font-weight: bold;
+            padding: 0.5rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .hdr-active small {
+            font-weight: normal;
+            opacity: 0.85;
+            font-size: 0.75rem;
+        }
+        .hdr-wrapped {
+            background-color: #222;
+            color: #aaa;
+            border-right: 1px solid #3a3a3a;
+            padding: 0.5rem 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hdr-payload {
+            background-color: #141414;
+            color: #ddd;
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: #0e0e0e;
+            border: 1px solid #333;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 0.95rem;
+        }
+        th {
+            background-color: #161616;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        details.spoiler {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+        details.spoiler summary {
+            cursor: pointer;
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+        details.spoiler summary:hover {
+            text-decoration: underline;
+        }
+        .post-footer {
+            margin-top: 4rem;
+            text-align: center;
+            border-top: 1px solid #333;
+            padding-top: 2rem;
+        }
+        .post-footer a {
+            color: var(--line-color);
+            text-decoration: none;
+            border: 1px solid var(--line-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .post-footer a:hover {
+            background-color: var(--line-color);
+            color: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="topo-canvas"></canvas>
+
+    <div class="content-wrapper">
+        <div class="post-container">
+            <header class="post-header">
+                <span class="week-badge">Week 3 Workshop</span>
+                <h1>Networking: Behind the URL</h1>
+                <p>Tracing packets from browser keystroke to server response &amp; Broken VM CTF</p>
+                <div class="resource-actions">
+                    <a href="week3-networking-slides.pdf" target="_blank" class="btn-resource">Slides (PDF) ↗</a>
+                </div>
+            </header>
+
+            <main class="post-content">
+                <p>This session splits into two halves: first, a whiteboard deconstruction of the classic technical interview question—<em>"What actually happens on the network when you type <code>https://google.com</code> into your browser?"</em>—followed by a live <strong>Broken VM Capture The Flag (CTF)</strong> where groups diagnose and repair sabotaged Linux virtual machines on our Proxmox cluster.</p>
+
+                <nav class="toc">
+                    <h2>Session Contents</h2>
+                    <ul>
+                        <li><a href="#whiteboard">1. Part 01 // Whiteboard: Deconstructing https://google.com</a></li>
+                        <li><a href="#encapsulation">2. Protocol Stack Breakdown &amp; Packet Encapsulation</a></li>
+                        <li><a href="#dhcp">3. L2 / L3 Bootstrap: How a Host Joins the Network (DHCP)</a></li>
+                        <li><a href="#ctf">4. Part 02 // Hands-On Lab: Fixing a Broken VM CTF</a></li>
+                        <li><a href="#solutions">5. CTF Walkthrough &amp; Solutions (Spoilers)</a></li>
+                    </ul>
+                </nav>
+
+                <h2 id="whiteboard">1. Part 01 // Whiteboard: Deconstructing <code>https://google.com</code></h2>
+                <p>When you press Enter on <code>https://google.com</code>, your operating system and browser must resolve names to numbers, establish an encrypted transport channel, and hop across physical hardware links:</p>
+
+                <div class="grid-cards">
+                    <div class="card">
+                        <span class="step-tag">01 // Resolution</span>
+                        <h4>DNS &amp; Hosts</h4>
+                        <p>Check browser DNS cache &rarr; OS cache &amp; <code>/etc/hosts</code> &rarr; query recursive DNS resolver configured in <code>/etc/resolv.conf</code> (Root &rarr; <code>.com</code> TLD &rarr; Authoritative nameserver) to translate the domain into an IP address.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">02 // Transport</span>
+                        <h4>TCP &amp; TLS Handshake</h4>
+                        <p>Establish reliable connection via TCP 3-way handshake (<code>SYN</code> &rarr; <code>SYN-ACK</code> &rarr; <code>ACK</code>) on port 443, followed by the cryptographic TLS handshake to verify certificates and negotiate session keys.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">03 // Local Routing</span>
+                        <h4>Gateway &amp; ARP</h4>
+                        <p>Compare destination IP against your subnet mask. Since Google is outside your local subnet, look up the Default Gateway IP in your routing table and broadcast an <strong>ARP</strong> request to resolve the gateway's L2 MAC address.</p>
+                    </div>
+                </div>
+
+                <h2 id="encapsulation">2. Protocol Stack Breakdown &amp; Packet Encapsulation</h2>
+                <p>As data travels down the network stack (<strong>Data &rarr; Segment &rarr; Packet &rarr; Frame</strong>), each layer wraps the payload with its own header:</p>
+
+                <div class="packet-stack">
+                    <div class="packet-row">
+                        <div class="packet-label">
+                            <span>L7 Application</span>
+                            <strong>HTTP/HTTPS Payload</strong>
+                        </div>
+                        <div class="packet-boxes">
+                            <div class="hdr-payload">Data Payload (<code>GET / HTTP/2.0</code>)</div>
+                        </div>
+                    </div>
+                    <div class="packet-row">
+                        <div class="packet-label">
+                            <span>L4 Transport</span>
+                            <strong>TCP Segment</strong>
+                        </div>
+                        <div class="packet-boxes">
+                            <div class="hdr-active">+ TCP Header<small>Ports 443/53 · Seq/Ack · Flags</small></div>
+                            <div class="hdr-payload">Data Payload</div>
+                        </div>
+                    </div>
+                    <div class="packet-row">
+                        <div class="packet-label">
+                            <span>L3 Network</span>
+                            <strong>IP Packet</strong>
+                        </div>
+                        <div class="packet-boxes">
+                            <div class="hdr-active">+ IP Header<small>Src/Dst IP · TTL · Protocol 6</small></div>
+                            <div class="hdr-wrapped">TCP Header</div>
+                            <div class="hdr-payload">Data Payload</div>
+                        </div>
+                    </div>
+                    <div class="packet-row">
+                        <div class="packet-label">
+                            <span>L2 Data Link</span>
+                            <strong>Ethernet Frame</strong>
+                        </div>
+                        <div class="packet-boxes">
+                            <div class="hdr-active">+ Ethernet Header<small>Src/Dst MAC (via ARP)</small></div>
+                            <div class="hdr-wrapped">IP Hdr</div>
+                            <div class="hdr-wrapped">TCP Hdr</div>
+                            <div class="hdr-payload">Data Payload</div>
+                            <div class="hdr-active">FCS / CRC</div>
+                        </div>
+                    </div>
+                </div>
+
+                <blockquote>
+                    <strong>Key Rule:</strong> Routers strip and rebuild <strong>L2 Ethernet headers</strong> (MAC addresses) at every single hop, while <strong>L3 IP</strong> and <strong>L4 TCP</strong> headers stay intact end-to-end (aside from TTL decrementing and NAT). Standard Ethernet <strong>MTU</strong> is <strong>1500 Bytes</strong>.
+                </blockquote>
+
+                <h2 id="dhcp">3. L2 / L3 Bootstrap: How a Host Joins the Network (DHCP)</h2>
+                <p>When a machine first boots up and plugs into a network, how does it know its own IP address or where the router is? It uses <strong>DHCP (Dynamic Host Configuration Protocol)</strong> over UDP ports 67/68.</p>
+
+                <h3>The 4 Core Network Parameters Received</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Example Value</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Your IP Address</strong></td>
+                            <td><code>67.1.1.42</code></td>
+                            <td>Your host's L3 identity on the subnet</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Subnet Mask</strong></td>
+                            <td><code>255.255.255.0</code> (<code>/24</code>)</td>
+                            <td>Determines which IPs are local vs. behind a router</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Default Gateway</strong></td>
+                            <td><code>67.1.1.1</code></td>
+                            <td>The local router IP to forward external traffic to</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNS Servers</strong></td>
+                            <td><code>1.1.1.1, 8.8.8.8</code></td>
+                            <td>Resolvers to translate domain names into IP addresses</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>The 4-Step DORA Handshake</h3>
+                <ul>
+                    <li><strong>D — Discover:</strong> Client broadcasts to <code>255.255.255.255</code> asking <em>"Is any DHCP server out there?"</em></li>
+                    <li><strong>O — Offer:</strong> DHCP server reserves an available IP address and offers it back.</li>
+                    <li><strong>R — Request:</strong> Client formally asks to lease the specific offered IP address.</li>
+                    <li><strong>A — Acknowledge:</strong> Server confirms the lease duration along with subnet mask, gateway, and DNS servers.</li>
+                </ul>
+                <p><em>Common failure mode:</em> If DHCP fails and no static IP is configured, the host falls back to an unroutable Link-Local IP (<code>169.254.X.X</code> / APIPA).</p>
+
+                <h2 id="ctf">4. Part 02 // Hands-On Lab: Fixing a Broken VM CTF</h2>
+                <blockquote>
+                    <strong>Your Objective:</strong> We intentionally broke internet connectivity on your group's isolated Linux test VM. Diagnose the network stack, repair the configuration, and use <code>wget</code> to download the GCC source code tarball.<br>
+                    <em>Remember: ICMP / <code>ping</code> is blocked by the university network!</em>
+                </blockquote>
+
+                <h3>Cluster Access Architecture</h3>
+                <p>The university allocates our Proxmox host a single internal entry IP (<code>10.30.88.203</code>). Group VMs operate on an isolated internal VLAN subnet (<code>67.1.1.X</code>):</p>
+                <div class="grid-cards">
+                    <div class="card">
+                        <span class="step-tag">Hop 01</span>
+                        <h4><code>hamilton8.dur.ac.uk</code></h4>
+                        <p>Durham internal network entry gateway (log in with your CIS username).</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Hop 02</span>
+                        <h4><code>10.30.88.203</code></h4>
+                        <p>Proxmox head node running container &amp; VM virtualization.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Hop 03</span>
+                        <h4><code>67.1.1.X</code></h4>
+                        <p>Your assigned isolated group VM.</p>
+                    </div>
+                </div>
+
+                <pre><code># SSH Jump Chain
+1. ssh your-cis@hamilton8.dur.ac.uk
+2. ssh root@10.30.88.203
+3. ssh root@67.1.1.X</code></pre>
+
+                <h3>Diagnostic Command Toolkit</h3>
+                <div class="grid-cards">
+                    <div class="card">
+                        <h4><code>ip addr</code> / <code>ip link</code></h4>
+                        <p>Inspect network interface states (UP/DOWN), MTU size, and IP/subnet assignments.</p>
+                    </div>
+                    <div class="card">
+                        <h4><code>ip route</code></h4>
+                        <p>Examine the default gateway and static routing table.</p>
+                    </div>
+                    <div class="card">
+                        <h4><code>dig</code> / <code>traceroute</code></h4>
+                        <p>Test DNS resolution and trace packet paths across hops.</p>
+                    </div>
+                    <div class="card">
+                        <h4><code>nmcli</code> / <code>curl -v</code></h4>
+                        <p>Manage NetworkManager connections and debug HTTP/TLS transfers.</p>
+                    </div>
+                </div>
+
+                <h2 id="solutions">5. CTF Walkthrough &amp; Solutions (Spoilers)</h2>
+                <p>Working through the layers systematically (L2 Link/MTU &rarr; L3 IP/Route/Firewall &rarr; L4/L7 DNS &amp; HTTP) reveals each sabotage. Click below to expand the solutions:</p>
+
+                <details class="spoiler">
+                    <summary>Click to reveal how the VMs were sabotaged &amp; how to fix them</summary>
+                    <div style="margin-top: 1rem;">
+                        <h3>Track 1: Broken DNS Configuration</h3>
+                        <p>On the standard VMs, NetworkManager was configured to ignore DHCP-provided DNS servers and point to a bogus DNS server (<code>67.42.69.21</code>):</p>
+                        <pre><code># What was broken on the VM:
+nmcli connection modify "ens18" ipv4.method auto ipv4.dns "67.42.69.21"
+nmcli connection modify "ens18" ipv4.ignore-auto-dns yes
+nmcli connection up "ens18"</code></pre>
+                        <p><strong>How to diagnose &amp; fix:</strong></p>
+                        <ul>
+                            <li>Running <code>curl -v https://1.1.1.1</code> succeeds (proving L2/L3 routing works), whereas <code>dig google.com</code> or <code>wget</code> times out trying to reach <code>67.42.69.21</code> in <code>/etc/resolv.conf</code>.</li>
+                            <li>Fix via <code>nmcli</code> (or by updating <code>/etc/resolv.conf</code>):</li>
+                        </ul>
+                        <pre><code>nmcli connection modify "ens18" ipv4.ignore-auto-dns no
+nmcli connection modify "ens18" ipv4.dns "1.1.1.1 8.8.8.8"
+nmcli connection up "ens18"</code></pre>
+
+                        <h3>Track 2 (Returners): Firewall Lockout &amp; Pathological MTU</h3>
+                        <p>Returner VMs had two additional traps:</p>
+                        <ol>
+                            <li><strong>Firewall blocking all traffic except SSH:</strong> Outbound/inbound packets on ports 53 (DNS), 80 (HTTP), and 443 (HTTPS) were dropped by firewall rules (<code>iptables</code> / <code>nftables</code> / <code>firewalld</code>). Inspecting with <code>iptables -L -n -v</code> or <code>nft list ruleset</code> and flushing/accepting outbound traffic restores connectivity.</li>
+                            <li><strong>Pathologically low MTU on <code>ens18</code>:</strong> The interface MTU was set tiny (well below standard <code>1500</code> bytes), causing large TLS handshakes and HTTP transfers to stall or fragment. Inspecting <code>ip link show ens18</code> spots the tiny MTU immediately:
+                                <pre><code>ip link set dev ens18 mtu 1500</code></pre>
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </main>
+
+            <footer class="post-footer">
+                <a href="index.html">Back to ClusDur Hub</a>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+    var SimplexNoise = (function () {
+        'use strict';
+        var F2 = 0.5 * (Math.sqrt(3.0) - 1.0), G2 = (3.0 - Math.sqrt(3.0)) / 6.0, F3 = 1.0 / 3.0, G3 = 1.0 / 6.0;
+        function SimplexNoise(random) {
+            if (typeof random !== 'function') random = Math.random;
+            this.p = new Uint8Array(256); this.perm = new Uint8Array(512); this.permMod12 = new Uint8Array(512);
+            for (var i = 0; i < 256; i++) { this.p[i] = random() * 256; }
+            var p = this.p;
+            for (i = 0; i < 512; i++) { this.perm[i] = p[i & 255]; this.permMod12[i] = this.perm[i] % 12; }
+        }
+        SimplexNoise.prototype = {
+            grad3: new Float32Array([1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0, 1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1, 0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1]),
+            noise3D: function(xin, yin, zin) {
+                var permMod12 = this.permMod12, perm = this.perm, grad3 = this.grad3;
+                var n0, n1, n2, n3;
+                var s = (xin + yin + zin) * F3;
+                var i = Math.floor(xin + s), j = Math.floor(yin + s), k = Math.floor(zin + s);
+                var t = (i + j + k) * G3;
+                var X0 = i - t, Y0 = j - t, Z0 = k - t;
+                var x0 = xin - X0, y0 = yin - Y0, z0 = zin - Z0;
+                var i1, j1, k1, i2, j2, k2;
+                if (x0 >= y0) {
+                    if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+                    else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1; }
+                    else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1; }
+                } else {
+                    if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1; }
+                    else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1; }
+                    else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+                }
+                var x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3;
+                var x2 = x0 - i2 + 2.0 * G3, y2 = y0 - j2 + 2.0 * G3, z2 = z0 - k2 + 2.0 * G3;
+                var x3 = x0 - 1.0 + 3.0 * G3, y3 = y0 - 1.0 + 3.0 * G3, z3 = z0 - 1.0 + 3.0 * G3;
+                var ii = i & 255, jj = j & 255, kk = k & 255;
+                var t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+                if (t0 < 0) n0 = 0.0;
+                else {
+                    var gi0 = permMod12[ii + perm[jj + perm[kk]]];
+                    t0 *= t0;
+                    n0 = t0 * t0 * (grad3[gi0] * x0 + grad3[gi0 + 1] * y0 + grad3[gi0 + 2] * z0);
+                }
+                var t1 = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+                if (t1 < 0) n1 = 0.0;
+                else {
+                    var gi1 = permMod12[ii + i1 + perm[jj + j1 + perm[kk + k1]]];
+                    t1 *= t1;
+                    n1 = t1 * t1 * (grad3[gi1] * x1 + grad3[gi1 + 1] * y1 + grad3[gi1 + 2] * z1);
+                }
+                var t2 = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+                if (t2 < 0) n2 = 0.0;
+                else {
+                    var gi2 = permMod12[ii + i2 + perm[jj + j2 + perm[kk + k2]]];
+                    t2 *= t2;
+                    n2 = t2 * t2 * (grad3[gi2] * x2 + grad3[gi2 + 1] * y2 + grad3[gi2 + 2] * z2);
+                }
+                var t3 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+                if (t3 < 0) n3 = 0.0;
+                else {
+                    var gi3 = permMod12[ii + 1 + perm[jj + 1 + perm[kk + 1]]];
+                    t3 *= t3;
+                    n3 = t3 * t3 * (grad3[gi3] * x3 + grad3[gi3 + 1] * y3 + grad3[gi3 + 2] * z3);
+                }
+                return 32.0 * (n0 + n1 + n2 + n3);
+            }
+        };
+        return SimplexNoise;
+    }());
+
+    const canvas = document.getElementById('topo-canvas');
+    const ctx = canvas.getContext('2d');
+    const simplex = new SimplexNoise();
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let t = 0;
+    const resolution = 20;
+    let cols, rows;
+    let field = [];
+    const noiseScale = 0.02;
+    const timeSpeed = 0.001; 
+
+    function setup() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        cols = Math.floor(canvas.width / resolution) + 1;
+        rows = Math.floor(canvas.height / resolution) + 1;
+        field = new Array(cols);
+        for (let x = 0; x < cols; x++) { field[x] = new Array(rows); }
+    }
+
+    function updateField() {
+        for (let x = 0; x < cols; x++) {
+            for (let y = 0; y < rows; y++) {
+                let noiseVal = simplex.noise3D(x * noiseScale, y * noiseScale, t);
+                const dx = (x * resolution) - mouse.x, dy = (y * resolution) - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const mouseRadius = 150;
+                if (dist < mouseRadius) {
+                    const influence = (1 - dist / mouseRadius) * 0.5;
+                    noiseVal += influence;
+                }
+                field[x][y] = noiseVal;
+            }
+        }
+    }
+    
+    function getState(a, b, c, d, threshold) {
+        let state = 0;
+        if (a > threshold) state |= 8; if (b > threshold) state |= 4; if (c > threshold) state |= 2; if (d > threshold) state |= 1;
+        return state;
+    }
+
+    function drawIsolines() {
+        const numLevels = 8;
+        for (let i = 0; i < numLevels; i++) {
+            const threshold = -1 + (i / numLevels) * 2;
+            const line_alpha = 0.1 + (i / numLevels) * 0.4;
+            ctx.strokeStyle = `rgba(204, 204, 204, ${line_alpha})`;
+            ctx.lineWidth = 1;
+            for (let x = 0; x < cols - 1; x++) {
+                for (let y = 0; y < rows - 1; y++) {
+                    const x_pos = x * resolution, y_pos = y * resolution;
+                    const a = {x: x_pos + resolution / 2, y: y_pos};
+                    const b = {x: x_pos + resolution, y: y_pos + resolution / 2};
+                    const c = {x: x_pos + resolution / 2, y: y_pos + resolution};
+                    const d = {x: x_pos, y: y_pos + resolution / 2};
+                    const state = getState(field[x][y], field[x+1][y], field[x+1][y+1], field[x][y+1], threshold);
+                    ctx.beginPath();
+                    switch (state) {
+                        case 1: line(c, d); break; case 2: line(b, c); break; case 3: line(b, d); break;
+                        case 4: line(a, b); break; case 5: line(a, d); line(b, c); break; case 6: line(a, c); break;
+                        case 7: line(a, d); break; case 8: line(a, d); break; case 9: line(a, c); break;
+                        case 10: line(a, b); line(c, d); break; case 11: line(a, b); break; case 12: line(b, d); break;
+                        case 13: line(b, c); break; case 14: line(c, d); break;
+                    }
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function line(p1, p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); }
+    
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        updateField();
+        drawIsolines();
+        t += timeSpeed;
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', setup);
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    setup();
+    draw();
+    </script>
+</body>
+</html>

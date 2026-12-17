@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClusDur Hub | Week 10: Operation Save Sleigh-Sim</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --line-color: #cccccc;
+            --text-color: #EAEAEA;
+            --heading-color: #FFFFFF;
+            --code-bg: #1a1a1a;
+            --accent-color: #4D9DE0;
+            --festive-green: #48bb78;
+            --festive-red: #f56565;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Roboto Mono', monospace;
+            margin: 0;
+            line-height: 1.7;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+        }
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+        .post-container {
+            max-width: 850px;
+            width: 100%;
+        }
+        .post-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 2rem;
+        }
+        .week-badge {
+            display: inline-block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--festive-green);
+            border: 1px solid var(--festive-green);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .post-header h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            color: var(--heading-color);
+            margin: 0 0 0.5rem 0;
+        }
+        .post-header p {
+            font-size: 1rem;
+            color: #aaa;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .resource-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .btn-resource {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--accent-color);
+            border-radius: 5px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .btn-resource:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+        .post-content h2 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-top: 3rem;
+            border-bottom: 1px solid #444;
+            padding-bottom: 0.5rem;
+        }
+        .post-content h3 {
+            font-size: 1.35rem;
+            color: var(--heading-color);
+            margin-top: 2rem;
+        }
+        .post-content p, .post-content ul, .post-content ol, .post-content li {
+            font-size: 1.05rem;
+        }
+        .post-content ul, .post-content ol {
+            padding-left: 1.5rem;
+        }
+        .post-content li {
+            margin-bottom: 0.45rem;
+        }
+        .post-content a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        .post-content a:hover {
+            text-decoration: underline;
+        }
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 1.2rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+        code {
+            font-family: inherit;
+            background-color: var(--code-bg);
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+            color: #ccc;
+            background-color: rgba(255, 255, 255, 0.03);
+            padding-top: 0.8rem;
+            padding-bottom: 0.8rem;
+            padding-right: 1rem;
+            border-radius: 0 5px 5px 0;
+        }
+        .toc {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .toc h2 {
+            margin-top: 0;
+            font-size: 1.3rem;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        .toc li {
+            margin-bottom: 0.5rem;
+        }
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 1.25rem;
+        }
+        .card h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--heading-color);
+            font-size: 1.1rem;
+        }
+        .card p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+        .step-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+            margin-bottom: 0.4rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: #0e0e0e;
+            border: 1px solid #333;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 0.95rem;
+        }
+        th {
+            background-color: #161616;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        details.spoiler {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+        }
+        details.spoiler summary {
+            cursor: pointer;
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+        details.spoiler summary:hover {
+            text-decoration: underline;
+        }
+        .post-footer {
+            margin-top: 4rem;
+            text-align: center;
+            border-top: 1px solid #333;
+            padding-top: 2rem;
+        }
+        .post-footer a {
+            color: var(--line-color);
+            text-decoration: none;
+            border: 1px solid var(--line-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .post-footer a:hover {
+            background-color: var(--line-color);
+            color: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="topo-canvas"></canvas>
+
+    <div class="content-wrapper">
+        <div class="post-container">
+            <header class="post-header">
+                <span class="week-badge">Week 10 · Christmas Special</span>
+                <h1>Operation Save Sleigh-Sim: Grinch's Dependency Hell</h1>
+                <p>Escape 5 build &amp; linker traps and overclock Santa's 3D terminal simulator from 2 FPS to 450+ FPS</p>
+                <div class="resource-actions">
+                    <a href="week10-christmas-slides.pdf" target="_blank" class="btn-resource">Slides (PDF) ↗</a>
+                </div>
+            </header>
+
+            <main class="post-content">
+                <p>Our Michaelmas Term finale turned everything we learned about Linux environments, <code>Makefile</code> builds, dynamic linkers, compiler flags, and OpenMP parallelism into a two-act festive HPC escape room and optimization Grand Prix on our cluster.</p>
+
+                <nav class="toc">
+                    <h2>Session Contents</h2>
+                    <ul>
+                        <li><a href="#briefing">1. Christmas Eve Incident Report &amp; Schedule</a></li>
+                        <li><a href="#setup">2. Station Setup &amp; NorthPole Workshop CLI</a></li>
+                        <li><a href="#act1">3. Act I // Escape Dependency Hell (Detective Cheat Sheet)</a></li>
+                        <li><a href="#spoilers">4. Act I Walkthrough // The Grinch's 5 Sabotage Traps (Spoilers)</a></li>
+                        <li><a href="#act2">5. Act II // Sleigh Overclocking Grand Prix (2 FPS &rarr; 450+ FPS)</a></li>
+                        <li><a href="#tiers">6. Velocity Tiers &amp; MOT Checksum Rules</a></li>
+                    </ul>
+                </nav>
+
+                <h2 id="briefing">1. Christmas Eve Incident Report &amp; Schedule</h2>
+                <div class="grid-cards">
+                    <div class="card">
+                        <span class="step-tag">Phase 1</span>
+                        <h4>Booby-Trapped Build</h4>
+                        <p>5 sneaky Linux environment and build traps block compilation; rendering Frame #1 automatically rings sleigh bells on the live projector leaderboard.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Phase 2</span>
+                        <h4>"Frozen Donkey" Mode</h4>
+                        <p>Once compiled, the sabotaged C code crawls at ~2 FPS instead of flying across 4 isolated Xeon cores.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Phase 3</span>
+                        <h4>Overclocking Grand Prix</h4>
+                        <p>Faster FPS spins the 3D terminal Christmas tree faster and unlocks <strong>Relativistic Santa (450+ FPS)</strong>!</p>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Segment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>0:00–0:10</code></td>
+                            <td><strong>Pair Up &amp; Login:</strong> Form Pairs 01–10 and claim your team name.</td>
+                        </tr>
+                        <tr>
+                            <td><code>0:10–0:55</code></td>
+                            <td><strong>Act I (45m):</strong> Escape Dependency Hell &amp; restore <code>./sleigh_sim</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>0:55–1:05</code></td>
+                            <td><strong>Mince Pie Pit-Stop:</strong> Spoiler debrief &amp; everyone unlocked for Act II.</td>
+                        </tr>
+                        <tr>
+                            <td><code>1:05–1:45</code></td>
+                            <td><strong>Act II (40m):</strong> Sleigh Overclocking GP — chase 450+ verified FPS.</td>
+                        </tr>
+                        <tr>
+                            <td><code>1:45–2:00</code></td>
+                            <td><strong>Live Showdown:</strong> Prize for the first team to complete the challenge!</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2 id="setup">2. Station Setup &amp; NorthPole Workshop CLI</h2>
+                <p>Each pair connected to an isolated workshop container (ports <code>2201</code>–<code>2210</code>) via Hamilton, working inside <code>~/sleigh_workshop</code> (terminal size &ge; 96 &times; 28 chars):</p>
+                <pre><code># 1. SSH to Hamilton8
+ssh your-cis@hamilton8.dur.ac.uk
+
+# 2. SSH to your assigned Pair Container (Ports 2201–2210)
+ssh -p 2201 elf@10.30.88.203</code></pre>
+
+                <h3>Pre-Installed Workshop Commands</h3>
+                <div class="grid-cards">
+                    <div class="card">
+                        <h4><code>set-team-name "Name"</code></h4>
+                        <p>Updates your pair's team name live on the projector leaderboard.</p>
+                    </div>
+                    <div class="card">
+                        <h4><code>elf-hint</code></h4>
+                        <p>Smart diagnostic scanner that gives tailored nudges for your exact current stage.</p>
+                    </div>
+                    <div class="card">
+                        <h4><code>./sleigh_sim</code> &amp; <code>--bench</code></h4>
+                        <p>Runs the 3D terminal tree TUI (auto-pings Escape on Frame #1) or runs a local FPS check.</p>
+                    </div>
+                    <div class="card">
+                        <h4><code>submit-sleigh</code></h4>
+                        <p>Benchmarks your binary on 4 isolated Xeon cores, validates the MOT checksum, and updates the leaderboard.</p>
+                    </div>
+                </div>
+
+                <h2 id="act1">3. Act I // Escape Dependency Hell (Detective Cheat Sheet)</h2>
+                <p>Before peeking at the solutions, here are the core diagnostic commands used to untangle the sabotaged build environment:</p>
+                <div class="grid-cards">
+                    <div class="card">
+                        <h4>Shell &amp; Environment Inspection</h4>
+                        <ul>
+                            <li><code>which make</code> / <code>type -a make</code> — locate the active command binary.</li>
+                            <li><code>echo $PATH</code> — inspect executable search directory order.</li>
+                            <li><code>env</code> &amp; <code>unset VAR</code> — list and clear shell variables.</li>
+                            <li><code>nano ~/.bashrc</code> &amp; <code>source ~/.bashrc</code> — clean login overrides.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4>Build &amp; Shared Libraries (<code>.so</code>)</h4>
+                        <ul>
+                            <li><code>nano Makefile</code> — check targets &amp; real <code>TAB</code> recipe indents.</li>
+                            <li><code>nano include/sleigh_config.h</code> — inspect compiler <code>#error</code> guards.</li>
+                            <li><code>ldd ./sleigh_sim</code> — inspect missing or preloaded <code>.so</code> files.</li>
+                            <li><code>export LD_LIBRARY_PATH=$PWD/deps/lib:$LD_LIBRARY_PATH</code> — fix runtime library search path.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2 id="spoilers">4. Act I Walkthrough // The Grinch's 5 Sabotage Traps (Spoilers)</h2>
+                <p>Each trap mirrors a real-world HPC build or runtime failure mode. Click below to reveal all five traps and their fixes:</p>
+
+                <details class="spoiler">
+                    <summary>Click to reveal all 5 Grinch traps &amp; solutions</summary>
+                    <div style="margin-top: 1rem;">
+                        <ol>
+                            <li><strong>Fake <code>make</code> in <code>$PATH</code>:</strong> <code>~/.grinch_bin/make</code> was prepended to <code>$PATH</code> inside <code>~/.bashrc</code>. Delete that line from <code>~/.bashrc</code> and restore your clean <code>$PATH</code>.</li>
+                            <li><strong>Makefile Tab &amp; Clean Trap:</strong> <code>make</code> requires literal <code>TAB</code> characters for recipe indentation (4 spaces broke the build), and the default rule was sabotaged as <code>all: sleigh_sim clean</code> (immediately deleting the freshly built binary!). Replace the 4 spaces with a real <code>TAB</code> and remove <code>clean</code> from the <code>all:</code> target.</li>
+                            <li><strong>Header <code>#error</code> Lock:</strong> Change <code>#define CHRISTMAS_SPIRIT 0</code> to <code>1</code> inside <code>include/sleigh_config.h</code>.</li>
+                            <li><strong>Missing <code>libsnow.so</code>:</strong> The dynamic linker couldn't locate the bundled shared library at runtime. Export the local library directory:
+                                <pre><code>export LD_LIBRARY_PATH=$PWD/deps/lib:$LD_LIBRARY_PATH</code></pre>
+                            </li>
+                            <li><strong><code>LD_PRELOAD</code> Hijack:</strong> <code>libgrinch.so</code> was preloaded via <code>~/.bashrc</code> to override <code>sin()</code> and <code>cos()</code>! Run <code>unset LD_PRELOAD</code> and remove the export from <code>~/.bashrc</code>.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <h2 id="act2">5. Act II // Sleigh Overclocking Grand Prix (2 FPS &rarr; 450+ FPS)</h2>
+                <p>Once <code>./sleigh_sim</code> compiled and ran cleanly, teams raced to optimize the C renderer from ~2 FPS to 450+ verified FPS across 4 Xeon cores:</p>
+                <div class="grid-cards">
+                    <div class="card">
+                        <span class="step-tag">Optimization 01</span>
+                        <h4>Compiler Flags (<code>Makefile</code>)</h4>
+                        <p>Swap <code>-O0 -g</code> for <code>-O3 -march=native -ffast-math</code> and rebuild with <code>make clean &amp;&amp; make</code>.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Optimization 02</span>
+                        <h4>Kill the Syscall Storm (<code>sleigh_sim.c</code>)</h4>
+                        <p>Buffer <code>flush_screen()</code> in memory to replace 2,496 individual <code>write()</code> syscalls per frame with a single buffered write.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Optimization 03</span>
+                        <h4>Fast Math &amp; Cache Locality</h4>
+                        <p>Compare squared distance <code>d2</code> before calling <code>sqrt()</code>, hoist invariant trig calls out of inner loops, and iterate in row-major order.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">Optimization 04</span>
+                        <h4>4-Core OpenMP Parallelism</h4>
+                        <p>Add <code>-fopenmp</code> to <code>CFLAGS</code>/<code>LDFLAGS</code> and parallelize the render loop with <code>#pragma omp parallel for schedule(guided)</code>.</p>
+                    </div>
+                </div>
+
+                <h2 id="tiers">6. Velocity Tiers &amp; MOT Checksum Rules</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tier</th>
+                            <th>Rank</th>
+                            <th>Target</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Tier 1</td><td>Frozen Donkey</td><td>~2 FPS (baseline)</td></tr>
+                        <tr><td>Tier 2</td><td>Taxiing Rudolph</td><td>Compiler flags enabled</td></tr>
+                        <tr><td>Tier 3</td><td>Airborne Sleigh</td><td>Syscall storm eliminated</td></tr>
+                        <tr><td>Tier 4</td><td>Supersonic Santa</td><td>Math &amp; cache locality tuned</td></tr>
+                        <tr><td>Tier 5</td><td>Hypersonic Blitzen</td><td>Multi-core OpenMP scaling</td></tr>
+                        <tr><td>Tier 6</td><td><strong>Relativistic Santa</strong></td><td><strong>450+ verified FPS</strong></td></tr>
+                    </tbody>
+                </table>
+
+                <blockquote>
+                    <strong>MOT Checksum Rules:</strong> Keep <code>$(JUDGE_OPTS)</code> and <code>$(JUDGE_HARNESS)</code> intact in your <code>Makefile</code>. Skipping terminal output or altering <code>WAKE_RADIUS = 0.12</code> / <code>NUM_SNOWFLAKES = 2200</code> puts your build straight on the Naughty List!
+                </blockquote>
+            </main>
+
+            <footer class="post-footer">
+                <a href="index.html">Back to ClusDur Hub</a>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+    var SimplexNoise = (function () {
+        'use strict';
+        var F2 = 0.5 * (Math.sqrt(3.0) - 1.0), G2 = (3.0 - Math.sqrt(3.0)) / 6.0, F3 = 1.0 / 3.0, G3 = 1.0 / 6.0;
+        function SimplexNoise(random) {
+            if (typeof random !== 'function') random = Math.random;
+            this.p = new Uint8Array(256); this.perm = new Uint8Array(512); this.permMod12 = new Uint8Array(512);
+            for (var i = 0; i < 256; i++) { this.p[i] = random() * 256; }
+            var p = this.p;
+            for (i = 0; i < 512; i++) { this.perm[i] = p[i & 255]; this.permMod12[i] = this.perm[i] % 12; }
+        }
+        SimplexNoise.prototype = {
+            grad3: new Float32Array([1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0, 1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1, 0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1]),
+            noise3D: function(xin, yin, zin) {
+                var permMod12 = this.permMod12, perm = this.perm, grad3 = this.grad3;
+                var n0, n1, n2, n3;
+                var s = (xin + yin + zin) * F3;
+                var i = Math.floor(xin + s), j = Math.floor(yin + s), k = Math.floor(zin + s);
+                var t = (i + j + k) * G3;
+                var X0 = i - t, Y0 = j - t, Z0 = k - t;
+                var x0 = xin - X0, y0 = yin - Y0, z0 = zin - Z0;
+                var i1, j1, k1, i2, j2, k2;
+                if (x0 >= y0) {
+                    if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+                    else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1; }
+                    else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1; }
+                } else {
+                    if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1; }
+                    else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1; }
+                    else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+                }
+                var x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3;
+                var x2 = x0 - i2 + 2.0 * G3, y2 = y0 - j2 + 2.0 * G3, z2 = z0 - k2 + 2.0 * G3;
+                var x3 = x0 - 1.0 + 3.0 * G3, y3 = y0 - 1.0 + 3.0 * G3, z3 = z0 - 1.0 + 3.0 * G3;
+                var ii = i & 255, jj = j & 255, kk = k & 255;
+                var t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+                if (t0 < 0) n0 = 0.0;
+                else {
+                    var gi0 = permMod12[ii + perm[jj + perm[kk]]];
+                    t0 *= t0;
+                    n0 = t0 * t0 * (grad3[gi0] * x0 + grad3[gi0 + 1] * y0 + grad3[gi0 + 2] * z0);
+                }
+                var t1 = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+                if (t1 < 0) n1 = 0.0;
+                else {
+                    var gi1 = permMod12[ii + i1 + perm[jj + j1 + perm[kk + k1]]];
+                    t1 *= t1;
+                    n1 = t1 * t1 * (grad3[gi1] * x1 + grad3[gi1 + 1] * y1 + grad3[gi1 + 2] * z1);
+                }
+                var t2 = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+                if (t2 < 0) n2 = 0.0;
+                else {
+                    var gi2 = permMod12[ii + i2 + perm[jj + j2 + perm[kk + k2]]];
+                    t2 *= t2;
+                    n2 = t2 * t2 * (grad3[gi2] * x2 + grad3[gi2 + 1] * y2 + grad3[gi2 + 2] * z2);
+                }
+                var t3 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+                if (t3 < 0) n3 = 0.0;
+                else {
+                    var gi3 = permMod12[ii + 1 + perm[jj + 1 + perm[kk + 1]]];
+                    t3 *= t3;
+                    n3 = t3 * t3 * (grad3[gi3] * x3 + grad3[gi3 + 1] * y3 + grad3[gi3 + 2] * z3);
+                }
+                return 32.0 * (n0 + n1 + n2 + n3);
+            }
+        };
+        return SimplexNoise;
+    }());
+
+    const canvas = document.getElementById('topo-canvas');
+    const ctx = canvas.getContext('2d');
+    const simplex = new SimplexNoise();
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let t = 0;
+    const resolution = 20;
+    let cols, rows;
+    let field = [];
+    const noiseScale = 0.02;
+    const timeSpeed = 0.001;
+
+    function setup() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        cols = Math.floor(canvas.width / resolution) + 1;
+        rows = Math.floor(canvas.height / resolution) + 1;
+        field = new Array(cols);
+        for (let x = 0; x < cols; x++) { field[x] = new Array(rows); }
+    }
+
+    function updateField() {
+        for (let x = 0; x < cols; x++) {
+            for (let y = 0; y < rows; y++) {
+                let noiseVal = simplex.noise3D(x * noiseScale, y * noiseScale, t);
+                const dx = (x * resolution) - mouse.x, dy = (y * resolution) - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const mouseRadius = 150;
+                if (dist < mouseRadius) {
+                    const influence = (1 - dist / mouseRadius) * 0.5;
+                    noiseVal += influence;
+                }
+                field[x][y] = noiseVal;
+            }
+        }
+    }
+
+    function getState(a, b, c, d, threshold) {
+        let state = 0;
+        if (a > threshold) state |= 8; if (b > threshold) state |= 4; if (c > threshold) state |= 2; if (d > threshold) state |= 1;
+        return state;
+    }
+
+    function drawIsolines() {
+        const numLevels = 8;
+        for (let i = 0; i < numLevels; i++) {
+            const threshold = -1 + (i / numLevels) * 2;
+            const line_alpha = 0.1 + (i / numLevels) * 0.4;
+            ctx.strokeStyle = `rgba(204, 204, 204, ${line_alpha})`;
+            ctx.lineWidth = 1;
+            for (let x = 0; x < cols - 1; x++) {
+                for (let y = 0; y < rows - 1; y++) {
+                    const x_pos = x * resolution, y_pos = y * resolution;
+                    const a = {x: x_pos + resolution / 2, y: y_pos};
+                    const b = {x: x_pos + resolution, y: y_pos + resolution / 2};
+                    const c = {x: x_pos + resolution / 2, y: y_pos + resolution};
+                    const d = {x: x_pos, y: y_pos + resolution / 2};
+                    const state = getState(field[x][y], field[x+1][y], field[x+1][y+1], field[x][y+1], threshold);
+                    ctx.beginPath();
+                    switch (state) {
+                        case 1: line(c, d); break; case 2: line(b, c); break; case 3: line(b, d); break;
+                        case 4: line(a, b); break; case 5: line(a, d); line(b, c); break; case 6: line(a, c); break;
+                        case 7: line(a, d); break; case 8: line(a, d); break; case 9: line(a, c); break;
+                        case 10: line(a, b); line(c, d); break; case 11: line(a, b); break; case 12: line(b, d); break;
+                        case 13: line(b, c); break; case 14: line(c, d); break;
+                    }
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function line(p1, p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        updateField();
+        drawIsolines();
+        t += timeSpeed;
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', setup);
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    setup();
+    draw();
+    </script>
+</body>
+</html>

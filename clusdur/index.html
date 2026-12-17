@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClusDur Hub</title>
+    <title>ClusDur Hub | Durham University Supercomputing Society</title>
     <style>
         :root {
             --bg-color: #050505;
@@ -34,48 +34,160 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 2rem;
+            padding: 3rem 2rem;
             min-height: 100vh;
-            justify-content: center;
         }
         .landing-container {
-            max-width: 800px;
+            max-width: 850px;
             width: 100%;
+        }
+        .landing-header {
             text-align: center;
+            margin-bottom: 3.5rem;
         }
         .landing-header h1 {
             font-size: clamp(2.5rem, 6vw, 4.5rem);
             color: var(--heading-color);
-            margin: 0 0 1rem 0;
+            margin: 0 0 0.75rem 0;
         }
         .landing-header p {
-            font-size: 1.2rem;
-            color: #aaa;
-            margin-bottom: 4rem;
+            font-size: 1.15rem;
+            color: #bbb;
+            max-width: 680px;
+            margin: 0 auto;
         }
-        .article-list {
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--heading-color);
+            border-bottom: 1px solid #333;
+            padding-bottom: 0.5rem;
+            margin: 3rem 0 1.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        .week-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .week-card {
+            background-color: rgba(15, 15, 15, 0.85);
+            border: 1px solid #2a2a2a;
+            border-left: 4px solid var(--accent-color);
+            border-radius: 0 6px 6px 0;
+            padding: 1.5rem 1.75rem;
+            transition: background-color 0.25s, border-color 0.25s;
+        }
+        .week-card:hover {
+            background-color: rgba(77, 157, 224, 0.08);
+            border-color: #3a3a3a;
+            border-left-color: var(--accent-color);
+        }
+        .week-card.upcoming {
+            border-left-color: #888;
+        }
+        .week-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .week-tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 3px;
+            border: 1px solid #666;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .week-card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.4rem;
+            color: var(--heading-color);
+        }
+        .week-card h3 a {
+            color: var(--heading-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .week-card h3 a:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+        .week-card p {
+            margin: 0 0 1rem 0;
+            font-size: 0.98rem;
+            color: #ccc;
+        }
+        .week-links {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .week-links a {
+            display: inline-block;
+            font-size: 0.85rem;
+            padding: 0.4rem 0.9rem;
+            border: 1px solid var(--accent-color);
+            border-radius: 4px;
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: background-color 0.25s, color 0.25s;
+        }
+        .week-links a:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+        .week-links a.secondary {
+            border-color: #666;
+            color: #ccc;
+        }
+        .week-links a.secondary:hover {
+            background-color: #ccc;
+            color: var(--bg-color);
+        }
+        .guide-list {
             list-style: none;
             padding: 0;
             margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
         }
-        .article-item {
-            margin-bottom: 1.5rem;
+        .guide-item {
+            background-color: rgba(15, 15, 15, 0.8);
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 1.25rem;
+            transition: border-color 0.25s;
         }
-        .article-item a {
-            font-size: 1.5rem;
+        .guide-item:hover {
+            border-color: var(--accent-color);
+        }
+        .guide-item a {
+            font-size: 1.1rem;
             color: var(--accent-color);
             text-decoration: none;
-            transition: color 0.3s;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 0.4rem;
         }
-        .article-item a:hover {
-            color: var(--heading-color);
+        .guide-item a:hover {
             text-decoration: underline;
         }
-        .article-date {
-            font-size: 1rem;
-            color: #888;
-            display: block;
-            margin-top: 0.25rem;
+        .guide-item p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #aaa;
         }
         .post-footer {
             margin-top: 4rem;
@@ -105,16 +217,60 @@
         <div class="landing-container">
             <header class="landing-header">
                 <h1>ClusDur Hub</h1>
-                <p>A collection of deep dives into HPC, system tools, and performance.</p>
+                <p>Durham University Supercomputing Society — weekly workshop sessions, slide decks, hands-on labs, and HPC resources.</p>
             </header>
 
             <main>
-                <ul class="article-list">
-                    <li class="article-item">
-                        <a href="hpl-deep-dive.html">A Deep Dive into Libraries: HPL, ldd, and LD_PRELOAD</a>
-                        <span class="article-date">January 29, 2026</span>
-                    </li>
-                </ul>
+                <h2 class="section-title">Weekly Sessions</h2>
+                <div class="week-list">
+                    <div class="week-card">
+                        <div class="week-meta">
+                            <span class="week-tag">Week 2</span>
+                        </div>
+                        <h3><a href="week2-slurm.html">SLURM on Hamilton</a></h3>
+                        <p>Why clusters need a scheduler ("Cluster Tetris"), logging into Hamilton via SSH, interactive compute nodes (<code>srun</code>) vs. batch scripts (<code>sbatch</code>), Hamilton's six queues, multi-node jobs, and returner challenges (job arrays, hybrid MPI+OpenMP pinning, and energy profiling).</p>
+                        <div class="week-links">
+                            <a href="week2-slurm.html">Session Page &amp; Labs</a>
+                            <a href="week2-slurm-slides.pdf" target="_blank" class="secondary">Slides (PDF) ↗</a>
+                        </div>
+                    </div>
+
+                    <div class="week-card">
+                        <div class="week-meta">
+                            <span class="week-tag">Week 3</span>
+                        </div>
+                        <h3><a href="week3-networking.html">Networking: Behind the URL &amp; Broken VM CTF</a></h3>
+                        <p>Deconstructing <code>https://google.com</code> from browser keystroke to server response across L7–L2, packet encapsulation, DHCP DORA bootstrapping, and a live Capture The Flag lab fixing sabotaged VMs on our Proxmox cluster.</p>
+                        <div class="week-links">
+                            <a href="week3-networking.html">Session Page &amp; CTF Walkthrough</a>
+                            <a href="week3-networking-slides.pdf" target="_blank" class="secondary">Slides (PDF) ↗</a>
+                        </div>
+                    </div>
+
+                    <div class="week-card">
+                        <div class="week-meta">
+                            <span class="week-tag">Week 4</span>
+                        </div>
+                        <h3><a href="week4-hpl.html">Libraries, Modules &amp; Compiling HPL from Source</a></h3>
+                        <p>Environment modules on Hamilton, static vs. dynamic libraries, inspecting binaries with <code>ldd</code> and <code>/proc/pid/maps</code>, hijacking functions with <code>LD_PRELOAD</code>, and compiling Open MPI, OpenBLAS, and HPL from source.</p>
+                        <div class="week-links">
+                            <a href="week4-hpl.html">Session Page &amp; Guide</a>
+                            <a href="week4-hpl-slides.pdf" target="_blank" class="secondary">Slides (PDF) ↗</a>
+                        </div>
+                    </div>
+
+                    <div class="week-card">
+                        <div class="week-meta">
+                            <span class="week-tag">Week 10 · Christmas Special</span>
+                        </div>
+                        <h3><a href="week10-christmas.html">Operation Save Sleigh-Sim: Grinch's Dependency Hell</a></h3>
+                        <p>A two-act festive HPC escape room &amp; optimization Grand Prix: untangle 5 Linux build, <code>$PATH</code>, <code>Makefile</code>, and <code>LD_PRELOAD</code> sabotage traps, then overclock Santa's 3D terminal simulator from 2 FPS to 450+ FPS with compiler flags, buffered I/O, and OpenMP.</p>
+                        <div class="week-links">
+                            <a href="week10-christmas.html">Session Page &amp; Solutions</a>
+                            <a href="week10-christmas-slides.pdf" target="_blank" class="secondary">Slides (PDF) ↗</a>
+                        </div>
+                    </div>
+                </div>
             </main>
             
             <footer class="post-footer">
